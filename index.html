@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Studio Foto</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background: #f0f2f5; display: flex; justify-content: center; padding: 20px; }
+        .card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); width: 100%; max-width: 450px; }
+        h2 { text-align: center; color: #333; margin-bottom: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 14px; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #2ecc71; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; transition: 0.3s; }
+        button:hover { background: #27ae60; }
+        .hidden { display: none; }
+        .section-title { border-top: 1px solid #eee; margin-top: 20px; padding-top: 15px; color: #666; font-size: 13px; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Reservasi Studio</h2>
+    
+    <form id="bookingForm">
+        <div id="step1">
+            <div class="form-group"><label>Nama</label><input type="text" id="nama" required></div>
+            <div class="form-group"><label>No WA</label><input type="tel" id="wa" required></div>
+            <div class="form-group"><label>Instagram/TikTok</label><input type="text" id="sosmed" required></div>
+            <div class="form-group"><label>Tanggal</label><input type="date" id="tanggal" required></div>
+            <div class="form-group"><label>Jam</label><input type="time" id="jam" required></div>
+            <div class="form-group"><label>Jumlah Orang</label><input type="number" id="jumlah" required></div>
+            <button type="button" onclick="showStep2()">Pilih Menu Pilihan</button>
+        </div>
+
+        <div id="step2" class="hidden">
+            <p class="section-title">Konfirmasi Data Berhasil. Silahkan Pilih Menu:</p>
+            <div class="form-group">
+                <label>Menu Utama</label>
+                <select id="kategori" onchange="updateMenu()">
+                    <option value="">-- Pilih Menu --</option>
+                    <option value="Foto Studio">1. Foto Studio</option>
+                    <option value="Selfphoto">2. Selfphoto</option>
+                </select>
+            </div>
+
+            <div id="divStudio" class="form-group hidden">
+                <label>Layanan Foto Studio</label>
+                <select id="layananStudio">
+                    <option value="Keluarga">Foto Keluarga</option>
+                    <option value="Wisuda">Foto Wisuda</option>
+                    <option value="Pas Foto">Pas Foto</option>
+                    <option value="Maternity">Foto Maternity</option>
+                    <option value="Personal">Foto Personal</option>
+                    <option value="Group">Foto Group</option>
+                    <option value="Produk">Foto Produk</option>
+                    <option value="Kelas">Foto Kelas</option>
+                </select>
+            </div>
+
+            <div id="divSelf" class="form-group hidden">
+                <label>Pilihan Tema Selfphoto</label>
+                <select id="layananSelf" onchange="toggleWarna()">
+                    <option value="Balloon Box">Balloon's Box</option>
+                    <option value="Tahanan">Tahanan</option>
+                    <option value="Sofa Biru">Sofa Biru</option>
+                    <option value="Cowboy">Cowboy</option>
+                    <option value="Claw Machine">Claw Machine</option>
+                    <option value="Pool Party">Pool Party</option>
+                    <option value="Background Warna">Background Warna</option>
+                </select>
+            </div>
+
+            <div id="divWarna" class="form-group hidden">
+                <label>Pilih Warna Background</label>
+                <select id="warna">
+                    <option value="Putih">Putih</option>
+                    <option value="Biru">Biru</option>
+                </select>
+            </div>
+
+            <button type="submit" id="btnSubmit">Kirim Reservasi</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwEs6QVAale9_J1HNxYU_TyYH0E1Me8M7iYT1ulU3izAWQcIpbUc30YnaDKCWmaJkBXrA/exec";
+    function showStep2() {
+        // Validasi simpel sebelum lanjut
+        if(document.getElementById('nama').value && document.getElementById('wa').value) {
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+        } else {
+            alert("Harap lengkapi data diri!");
+        }
+    }
+
+    function updateMenu() {
+        const kat = document.getElementById('kategori').value;
+        document.getElementById('divStudio').classList.toggle('hidden', kat !== "Foto Studio");
+        document.getElementById('divSelf').classList.toggle('hidden', kat !== "Selfphoto");
+        toggleWarna();
+    }
+
+    function toggleWarna() {
+        const layanan = document.getElementById('layananSelf').value;
+        const kat = document.getElementById('kategori').value;
+        document.getElementById('divWarna').classList.toggle('hidden', !(kat === "Selfphoto" && layanan === "Background Warna"));
+    }
+
+    document.getElementById('bookingForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const btn = document.getElementById('btnSubmit');
+        btn.innerHTML = "Mengirim...";
+        btn.disabled = true;
+
+        const data = {
+            nama: document.getElementById('nama').value,
+            wa: document.getElementById('wa').value,
+            sosmed: document.getElementById('sosmed').value,
+            tanggal: document.getElementById('tanggal').value,
+            jam: document.getElementById('jam').value,
+            jumlah: document.getElementById('jumlah').value,
+            kategori: document.getElementById('kategori').value,
+            layanan: document.getElementById('kategori').value === "Foto Studio" ? 
+                     document.getElementById('layananStudio').value : document.getElementById('layananSelf').value,
+            warna: document.getElementById('warna').value
+        };
+
+        fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(data) })
+        .then(res => {
+            alert("Reservasi Berhasil!");
+            location.reload();
+        })
+        .catch(err => {
+            alert("Gagal mengirim. Periksa URL Apps Script Anda.");
+            btn.disabled = false;
+            btn.innerHTML = "Kirim Reservasi";
+        });
+    });
+</script>
+
+</body>
+</html>
