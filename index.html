@@ -5,100 +5,103 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Booking Studio</title>
     <style>
-        body { font-family: sans-serif; padding: 20px; background: #eee; }
-        .box { background: white; padding: 20px; border-radius: 10px; max-width: 400px; margin: auto; }
+        body { font-family: sans-serif; background: #eee; padding: 20px; display: flex; justify-content: center; }
+        .card { background: white; padding: 20px; border-radius: 10px; width: 100%; max-width: 400px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
         input, select, button { width: 100%; padding: 10px; margin-top: 10px; border-radius: 5px; border: 1px solid #ccc; box-sizing: border-box; }
-        button { background: #28a745; color: white; font-weight: bold; border: none; cursor: pointer; }
+        button { background: #28a745; color: white; border: none; font-weight: bold; cursor: pointer; }
         .hidden { display: none; }
     </style>
 </head>
 <body>
 
-<div class="box">
-    <form id="f">
-        <div id="s1">
+<div class="card">
+    <form id="mainForm">
+        <div id="p1">
             <h3>Data Diri</h3>
-            <input type="text" id="n" placeholder="Nama" required>
-            <input type="tel" id="w" placeholder="No WA" required>
-            <input type="text" id="s" placeholder="Instagram/TikTok" required>
-            <input type="date" id="t" required>
-            <input type="time" id="j" required>
-            <input type="number" id="l" placeholder="Jumlah Orang" required>
-            <button type="button" onclick="next()">Lanjut</button>
+            <input type="text" id="nama" placeholder="Nama" required>
+            <input type="tel" id="wa" placeholder="No WA" required>
+            <input type="text" id="sos" placeholder="Instagram/TikTok" required>
+            <input type="date" id="tgl" required>
+            <input type="time" id="jam" required>
+            <input type="number" id="jml" placeholder="Jumlah Orang" required>
+            <button type="button" onclick="keP2()">Lanjut</button>
         </div>
 
-        <div id="s2" class="hidden">
-            <h3>Pilih Menu</h3>
-            <select id="kat" onchange="pilih()">
+        <div id="p2" class="hidden">
+            <h3>Pilih Layanan</h3>
+            <select id="kat" onchange="updateSub()">
                 <option value="">-- Pilih Kategori --</option>
                 <option value="Foto Studio">Foto Studio</option>
                 <option value="Selfphoto">Selfphoto</option>
             </select>
 
-            <select id="lay" class="hidden"></select>
+            <select id="sub" class="hidden"></select>
             
-            <select id="war" class="hidden">
+            <select id="warna" class="hidden">
                 <option value="Putih">Putih</option>
                 <option value="Biru">Biru</option>
             </select>
 
-            <button type="submit" id="btn">Kirim Sekarang</button>
+            <button type="submit" id="btnKirim">Konfirmasi Reservasi</button>
+            <button type="button" style="background:#888" onclick="keP1()">Kembali</button>
         </div>
     </form>
 </div>
 
 <script>
-    // GANTI LINK DI BAWAH INI DENGAN LINK BARU DARI GOOGLE APPS SCRIPT
-    const URL = "https://script.google.com/macros/s/AKfycbwl4kVKQysCHQjsGYjEBtEWStsztgGIHaOIBU1JbY-sO58y3UV55SOfLgcpwsjSfINEWg/exec";
+    // URL Web App kamu
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwbc3Wki4E9f8HD66lsDz7gMgbbDkBhoQbcxNkgY8-ux1OvNFaaIRdOJ6zrIxchysoN6Q/exec";
 
-    function next() {
-        document.getElementById('s1').classList.add('hidden');
-        document.getElementById('s2').classList.remove('hidden');
+    function keP1() { document.getElementById('p2').classList.add('hidden'); document.getElementById('p1').classList.remove('hidden'); }
+    function keP2() { 
+        if(document.getElementById('nama').value === "") return alert("Isi nama dulu!");
+        document.getElementById('p1').classList.add('hidden'); 
+        document.getElementById('p2').classList.remove('hidden'); 
     }
 
-    function pilih() {
+    function updateSub() {
         const k = document.getElementById('kat').value;
-        const l = document.getElementById('lay');
-        const w = document.getElementById('war');
-        l.classList.remove('hidden');
-        l.innerHTML = "";
+        const s = document.getElementById('sub');
+        const w = document.getElementById('warna');
+        s.classList.remove('hidden');
+        s.innerHTML = "";
+        w.classList.add('hidden');
 
         if(k === "Foto Studio") {
-            const opt = ["Keluarga","Wisuda","Pas Foto","Maternity","Personal","Group","Produk","Kelas"];
-            opt.forEach(v => l.innerHTML += `<option value="${v}">${v}</option>`);
-            w.classList.add('hidden');
-        } else {
-            const opt = ["Balloon Box","Tahanan","Sofa Biru","Cowboy","Claw Machine","Pool Party","Background Warna"];
-            opt.forEach(v => l.innerHTML += `<option value="${v}">${v}</option>`);
-            l.onchange = () => w.classList.toggle('hidden', l.value !== "Background Warna");
+            const list = ["Keluarga","Wisuda","Pas Foto","Maternity","Personal","Group","Produk","Kelas"];
+            list.forEach(v => s.innerHTML += `<option value="${v}">${v}</option>`);
+        } else if(k === "Selfphoto") {
+            const list = ["Balloon Box","Tahanan","Sofa Biru","Cowboy","Claw Machine","Pool Party","Background Warna"];
+            list.forEach(v => s.innerHTML += `<option value="${v}">${v}</option>`);
+            s.onchange = () => w.classList.toggle('hidden', s.value !== "Background Warna");
         }
     }
 
-    document.getElementById('f').onsubmit = function(e) {
+    document.getElementById('mainForm').onsubmit = function(e) {
         e.preventDefault();
-        const b = document.getElementById('btn');
-        b.innerText = "Sabar, lagi ngirim...";
-        b.disabled = true;
+        const b = document.getElementById('btnKirim');
+        b.disabled = true; b.innerText = "Mengirim...";
 
-        const d = {
-            nama: document.getElementById('n').value,
-            wa: document.getElementById('w').value,
-            sosmed: document.getElementById('s').value,
-            tanggal: document.getElementById('t').value,
-            jam: document.getElementById('j').value,
-            jumlah: document.getElementById('l').value,
+        const payload = {
+            nama: document.getElementById('nama').value,
+            wa: document.getElementById('wa').value,
+            sosmed: document.getElementById('sos').value,
+            tanggal: document.getElementById('tgl').value,
+            jam: document.getElementById('jam').value,
+            jumlah: document.getElementById('jml').value,
             kategori: document.getElementById('kat').value,
-            layanan: document.getElementById('lay').value,
-            warna: document.getElementById('war').value
+            layanan: document.getElementById('sub').value,
+            warna: document.getElementById('warna').value || "-"
         };
 
-        fetch(URL, { method: 'POST', body: JSON.stringify(d), mode: 'no-cors' })
+        fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload), mode: 'no-cors' })
         .then(() => {
-            alert("BERHASIL! Cek Google Sheets kamu.");
+            alert("Berhasil! Data masuk ke Google Sheets.");
             location.reload();
-        }).catch(() => {
-            alert("GAGAL KONEKSI");
-            b.disabled = false;
+        })
+        .catch(() => {
+            alert("Terjadi masalah koneksi.");
+            b.disabled = false; b.innerText = "Konfirmasi Reservasi";
         });
     }
 </script>
